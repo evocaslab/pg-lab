@@ -1,7 +1,7 @@
 # pg-lab: instructions for AI agents
 
-`pg-lab` is the runner, `lib.sh` holds what it shares with the lessons, and `lessons/N-name.sh` with `lessons/N-name.md`
-is one lesson and its page.
+`pg-lab` is the runner and `lib.sh` holds what it shares with the lessons. A lesson is a script in `lessons/` and a page
+with the same name next to it. How a run works: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Commands
 
@@ -22,5 +22,7 @@ All three pass before a change lands.
 - bash 3.2 and the BSD tools of macOS: no associative arrays, no `mapfile`, no `${x^^}`.
 - A new lesson needs its page with links to the PostgreSQL docs of the version in `lib.sh`, a row in the README and a
   line in the CHANGELOG. Second line of the script: `# Name: what goes wrong`, which `pg-lab list` prints.
+- A release: give the version its own `## [X.Y.Z]` section in the CHANGELOG, then push the tag `vX.Y.Z`. The release
+  workflow does the rest. Tags are the maintainer's.
 - The PostgreSQL image is pinned by digest. After a change of it, run all the lessons; a new major version also changes
   the documentation links.
