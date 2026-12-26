@@ -34,7 +34,7 @@ jobs:
           }
       - name: Tests
         run: tests/test.sh
-      - name: All five lessons
+      - name: All lessons
         run: ./pg-lab run all
       - name: Create the release
         env:

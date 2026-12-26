@@ -91,7 +91,7 @@ check "the first fix does not work: it says so" says "FIX not seen"
 LATE=0 lab run 5
 check "the second fix does not work: exit 1" exits 1
 
-for lesson in 1 2 3 4; do
+for lesson in 1 2 3 4 6 7 8; do
   lab run "${lesson}"
   check "lesson ${lesson}, a server that gives no answers: exit 1" exits 1
 done
@@ -101,7 +101,7 @@ check "lesson 1, the report never starts: it says why" says "the long report did
 
 lab run all
 check "run all, some lessons fail: exit 1" exits 1
-check "run all, some lessons fail: it names them and still runs the last one" says "what they claim: 1 2 3 4"
+check "run all, some lessons fail: it names them and still runs the others" says "what they claim: 1 2 3 4 6 7 8"
 
 NO_CREATE=1 lab run 2
 check "a container cannot be created: exit 1" exits 1
@@ -121,7 +121,7 @@ check "down removes the named lab" removals
 NOTHING_LEFT=1 lab down 0123abcd
 check "down of an unknown lab: exit 1" exits 1
 
-for wrong in "" "run" "run 6" "run 1 2" "down" "down *" "down 0123abcd,x" "psql" "nonsense"; do
+for wrong in "" "run" "run 9" "run 1 2" "down" "down *" "down 0123abcd,x" "psql" "nonsense"; do
   # shellcheck disable=SC2086 # the words are the arguments; * is quoted by set -f
   set -f && lab ${wrong} && set +f
   check "wrong usage '${wrong}': exit 2" exits 2
@@ -129,7 +129,7 @@ for wrong in "" "run" "run 6" "run 1 2" "down" "down *" "down 0123abcd,x" "psql"
 done
 
 lab list
-check "list names five lessons" test "$(grep -c '^[1-5]  ' "${work}/out")" = 5
+check "list names eight lessons" test "$(grep -c '^[1-8]  ' "${work}/out")" = 8
 
 echo
 [[ ${failures} == 0 ]] || {

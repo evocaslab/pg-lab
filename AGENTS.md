@@ -6,7 +6,7 @@ with the same name next to it. How a run works: [ARCHITECTURE.md](ARCHITECTURE.m
 ## Commands
 
 - `tests/test.sh`: the runner against a fake `docker`, a few seconds, no Docker needed.
-- `./pg-lab run <1-5>`: one lesson for real. `./pg-lab run all`: all of them, about two minutes.
+- `./pg-lab run <1-8>`: one lesson for real. `./pg-lab run all`: all of them, about three minutes.
 - `uvx prek run --all-files`: the linters and formatters.
 
 All three pass before a change lands.

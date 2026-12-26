@@ -2,7 +2,7 @@
 # PostgreSQL failures you can watch on your own machine: each lesson shows the failure, then the fix.
 #
 # Usage: pg-lab list                        the lessons
-#        pg-lab run <1-5 | all> [--keep]    run a lesson in its own throwaway database
+#        pg-lab run <1-8 | all> [--keep]    run a lesson in its own throwaway database
 #        pg-lab psql <run> [replica]        a session in a lab that --keep left running
 #        pg-lab down <run>                  remove that lab
 #
@@ -26,7 +26,7 @@ need_docker() {
 
 list() {
   local script
-  for script in "${here}"/lessons/[1-5]-*.sh; do
+  for script in "${here}"/lessons/[1-8]-*.sh; do
     printf '%s  %s\n' "$(basename "${script}" | cut -c1)" "$(sed -n '2s/^# //p' "${script}")"
   done
 }
@@ -114,7 +114,7 @@ run() {
   for arg in "$@"; do
     case "${arg}" in
       --keep) keep=1 ;;
-      [1-5] | all)
+      [1-8] | all)
         [[ -z ${wanted} ]] || usage
         wanted="${arg}"
         ;;
@@ -124,7 +124,7 @@ run() {
   [[ -n ${wanted} ]] || usage
   if [[ ${wanted} == all ]]; then
     [[ ${keep} == 0 ]] || die "--keep works with one lesson at a time"
-    for arg in 1 2 3 4 5; do
+    for arg in 1 2 3 4 5 6 7 8; do
       # A process of its own per lesson: one that fails does not stop the next one. Ctrl-C stops them all.
       bash "$0" run "${arg}" || {
         [[ $? -lt 128 ]] || exit 130
