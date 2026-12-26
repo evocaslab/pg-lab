@@ -3,7 +3,7 @@
 Five PostgreSQL failures you can watch on your own machine, each with its fix. For developers who use PostgreSQL and
 have not met these failures yet, or have met them only in production.
 
-Status: experimental. License: MIT.
+Status: experimental. License: [MIT](LICENSE).
 
 ## Quick start
 
