@@ -1,0 +1,6 @@
+# Every optional check is on.
+enable=all
+external-sources=true
+
+# SC2310 / SC2312: the scripts test commands and use their output in place, on purpose.
+disable=SC2310,SC2312
