@@ -1,0 +1,20 @@
+# Which documents explain this repo. Checked by `dossier check`.
+schema: 1
+kind: cli
+parts:
+  identity:
+    exempt: no logo or brand book yet; the name is in the README
+  purpose:
+    present: [README.md]
+  reasoning:
+    exempt: the README compares pg-lab with the alternatives; no decision record yet
+  design:
+    present: [ARCHITECTURE.md, docs/user-stories.md]
+  contract:
+    present: [README.md, CHANGELOG.md]
+  trust:
+    present: [LICENSE, SECURITY.md]
+  help:
+    present: [CONTRIBUTING.md]
+  agents:
+    present: [AGENTS.md, skills/pg-lab/SKILL.md]

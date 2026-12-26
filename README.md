@@ -70,8 +70,14 @@ We read these pages in December 2026 and did not run the labs.
 - The [PostgreSQL documentation](https://www.postgresql.org/docs/18/index.html) is the authority on all of this.
   pg-lab covers five of its topics and is no course in administration, tuning or backups.
 
+## Use with AI agents
+
+[skills/pg-lab/SKILL.md](skills/pg-lab/SKILL.md) tells an agent which lesson answers which question and how to read the
+result. Copy the folder `skills/pg-lab` into your agent's skills folder (for Claude Code, `.claude/skills/`).
+
 ## Help and changes
 
+[ARCHITECTURE.md](ARCHITECTURE.md) shows how a run works, [docs/user-stories.md](docs/user-stories.md) what it is for.
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a problem, run the tests and add a lesson,
 [SECURITY.md](SECURITY.md) how to report a vulnerability, and [CHANGELOG.md](CHANGELOG.md) what changed.
 
