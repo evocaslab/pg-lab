@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# PostgreSQL failures you can watch on your own machine: each lesson shows the failure, then the fix.
+#
+# Usage: pg-lab list                        the lessons
+#        pg-lab run <1-5 | all> [--keep]    run a lesson in its own throwaway database
+#        pg-lab psql <run> [replica]        a session in a lab that --keep left running
+#        pg-lab down <run>                  remove that lab
+#
+# Exit codes: 0 every failure and every fix was seen, 1 one was not (or Docker failed), 2 wrong usage.
+# It needs bash and Docker. No port is published and the containers have no internet access.
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source-path=SCRIPTDIR source=lib.sh
+. "${here}/lib.sh"
+
+usage() {
+  sed -n '4,9s/^# \{0,1\}//p' "$0" >&2
+  exit 2
+}
+
+need_docker() {
+  command -v docker >/dev/null || die "docker is not installed: https://docs.docker.com/get-started/get-docker/"
+  docker info >/dev/null 2>&1 || die "docker does not answer: is it running, and may this user use it?"
+}
+
+list() {
+  local script
+  for script in "${here}"/lessons/[1-5]-*.sh; do
+    printf '%s  %s\n' "$(basename "${script}" | cut -c1)" "$(sed -n '2s/^# //p' "${script}")"
+  done
+}
+
+# The limits hold for every container: a lesson must not slow the learner's machine down.
+LIMITS=(--memory 384m --memory-swap 384m --cpus 1 --pids-limit 250 --security-opt no-new-privileges
+  --log-opt max-size=1m --log-opt max-file=1)
+
+# create <container> [docker create args...]: labelled with this run, so that `remove` finds it even when it never starts.
+create() {
+  local name="$1"
+  shift
+  docker create --name "${name}" --label "${LABEL}=${RUN}" --network "${NET}" "${LIMITS[@]}" "$@" >/dev/null ||
+    die "docker could not create ${name}"
+  docker start "${name}" >/dev/null || die "docker could not start ${name}"
+}
+
+start_primary() {
+  docker network create --internal --label "${LABEL}=${RUN}" "${NET}" >/dev/null || die "docker could not create a network"
+  # wal_writer_delay is raised for lesson 4 and max_connections is low for lesson 3.
+  create "${PRIMARY}" -e POSTGRES_HOST_AUTH_METHOD=trust "${IMAGE}" \
+    -c shared_buffers=32MB -c max_connections=20 -c wal_writer_delay=10s
+  wait_ready "${PRIMARY}"
+}
+
+start_replica() {
+  # shellcheck disable=SC2016 # PGDATA expands inside the container
+  docker exec -u postgres "${PRIMARY}" sh -c 'echo "host replication all all trust" >> "$PGDATA/pg_hba.conf"'
+  value "${PRIMARY}" 'SELECT pg_reload_conf()' >/dev/null
+  create "${REPLICA}" --user postgres --entrypoint sh "${IMAGE}" -c \
+    "pg_basebackup -h ${PRIMARY} -U postgres -D /tmp/standby -R &&
+     exec postgres -D /tmp/standby -c recovery_min_apply_delay=5s"
+  wait_ready "${REPLICA}"
+}
+
+# remove <run>: the containers (with their data) and the network that carry this run's label, nothing else.
+remove() {
+  local containers networks
+  containers="$(docker ps -aq --filter "label=${LABEL}=$1")" || return 1
+  networks="$(docker network ls -q --filter "label=${LABEL}=$1")" || return 1
+  # shellcheck disable=SC2086 # one word per id
+  if [[ -n "${containers}" ]]; then docker rm -f -v ${containers} >/dev/null || return 1; fi
+  # shellcheck disable=SC2086
+  if [[ -n "${networks}" ]]; then docker network rm ${networks} >/dev/null || return 1; fi
+  [[ -n "${containers}${networks}" ]] || return 3
+}
+
+# On every way out, Ctrl-C included.
+finish() {
+  local code=$?
+  trap - EXIT INT TERM
+  if [[ "${keep}" == 1 ]]; then
+    echo
+    echo "Lab ${RUN} is still running:"
+    echo "  $0 psql ${RUN}"
+    echo "  $0 down ${RUN}"
+  else
+    local removed=0
+    remove "${RUN}" || removed=$?
+    if [[ "${removed}" == 1 ]]; then
+      echo "pg-lab: could not remove lab ${RUN}; try again: $0 down ${RUN}" >&2
+      [[ "${code}" != 0 ]] || code=1
+    fi
+  fi
+  exit "${code}"
+}
+
+run_one() {
+  local script="$1"
+  RUN="$(printf '%04x%04x' "${RANDOM}" "${RANDOM}")"
+  use_run "${RUN}"
+  export PG_LAB_RUN="${RUN}"
+  trap finish EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  echo "Starting a throwaway PostgreSQL (lab ${RUN}) ..."
+  start_primary
+  if grep -q '^# Needs: replica' "${script}"; then start_replica; fi
+  bash "${script}"
+}
+
+run() {
+  local wanted="" arg script failed=""
+  keep=0
+  for arg in "$@"; do
+    case "${arg}" in
+      --keep) keep=1 ;;
+      [1-5] | all) [[ -z "${wanted}" ]] || usage && wanted="${arg}" ;;
+      *) usage ;;
+    esac
+  done
+  [[ -n "${wanted}" ]] || usage
+  if [[ "${wanted}" == all ]]; then
+    [[ "${keep}" == 0 ]] || die "--keep works with one lesson at a time"
+    for arg in 1 2 3 4 5; do
+      # A process of its own per lesson: one that fails does not stop the next one. Ctrl-C stops them all.
+      bash "$0" run "${arg}" || {
+        [[ $? -lt 128 ]] || exit 130
+        failed="${failed} ${arg}"
+      }
+    done
+    [[ -z "${failed}" ]] || die "lessons that did not show what they claim:${failed}"
+    return
+  fi
+  need_docker
+  for script in "${here}/lessons/${wanted}"-*.sh; do
+    run_one "${script}"
+  done
+}
+
+# A run is 8 hex digits: nothing else may reach a docker filter.
+check_run() {
+  [[ "$1" =~ ^[0-9a-f]{8}$ ]] || usage
+}
+
+session() {
+  check_run "${1:-}"
+  use_run "$1"
+  local container="${PRIMARY}"
+  case "${2:-primary}" in
+    primary) ;;
+    replica) container="${REPLICA}" ;;
+    *) usage ;;
+  esac
+  running "${container}" || die "${container} is not running (only lesson 5 has a replica)"
+  exec docker exec -it "${container}" psql -U postgres
+}
+
+down() {
+  check_run "${1:-}"
+  local code=0
+  remove "$1" || code=$?
+  case "${code}" in
+    0) echo "Lab $1 is removed." ;;
+    3) die "there is no lab $1" ;;
+    *) die "could not remove lab $1" ;;
+  esac
+}
+
+case "${1:-}" in
+  list) list ;;
+  run)
+    shift
+    run "$@"
+    ;;
+  psql) session "${2:-}" "${3:-primary}" ;;
+  down) down "${2:-}" ;;
+  *) usage ;;
+esac
