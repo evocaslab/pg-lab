@@ -41,7 +41,7 @@ wait_ready() {
   local tries=0
   until docker exec "$1" pg_isready -q -h 127.0.0.1 -U postgres 2>/dev/null; do
     tries=$((tries + 1))
-    if [[ "${tries}" -ge 120 ]] || ! running "$1"; then
+    if [[ ${tries} -ge 120 ]] || ! running "$1"; then
       docker logs --tail 5 "$1" >&2 || true
       die "$1 did not start; its last log lines are above"
     fi
@@ -57,9 +57,9 @@ title() {
 problem() { seen "PROBLEM" "$@"; }
 fix() { seen "FIX" "$@"; }
 seen() {
-  [[ "$3" == "$4" ]] || die "$1 not seen. $2: got '$3', expected '$4'"
+  [[ $3 == "$4" ]] || die "$1 not seen. $2: got '$3', expected '$4'"
   echo "$1: $2: $3"
 }
 
 # A lesson is started by pg-lab, which names the run.
-if [[ -n "${PG_LAB_RUN:-}" ]]; then use_run "${PG_LAB_RUN}"; fi
+if [[ -n ${PG_LAB_RUN:-} ]]; then use_run "${PG_LAB_RUN}"; fi

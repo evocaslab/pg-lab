@@ -59,7 +59,7 @@ for _ in 1 2 3 4 5; do
   one_free_seat
   two_buyers check_then_update
   sold="$(result)"
-  [[ "${sold}" != "2 booked, -1 free" ]] || break
+  [[ ${sold} != "2 booked, -1 free" ]] || break
 done
 problem "one seat, two buyers who check first and write later" "${sold}" "2 booked, -1 free"
 

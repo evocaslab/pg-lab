@@ -27,7 +27,7 @@ answers="$(requests 40)"
 served="$(count served "${answers}")"
 refused="$(count refused "${answers}")"
 echo "40 requests at the same time, one connection each: ${served} served, ${refused} refused."
-problem "the server refused some of them" "$([[ "${refused}" -gt 0 ]] && echo yes || echo no)" yes
+problem "the server refused some of them" "$([[ ${refused} -gt 0 ]] && echo yes || echo no)" yes
 problem "requests that got one of the two answers" "$((served + refused))" 40
 
 fix "the same 40 requests, at most 5 at a time, served" "$(count served "$(requests 5)")" 40

@@ -38,8 +38,8 @@ echo "Three orders are confirmed with synchronous_commit = off, then the server 
 left=3
 for _ in 1 2 3 4 5; do
   left="$(order_then_crash off)"
-  [[ "${left}" == 3 ]] || break
+  [[ ${left} == 3 ]] || break
 done
 echo "Orders left after the restart: ${left} of 3."
-problem "confirmed orders are missing" "$([[ "${left}" -lt 3 ]] && echo yes || echo no)" yes
+problem "confirmed orders are missing" "$([[ ${left} -lt 3 ]] && echo yes || echo no)" yes
 fix "synchronous_commit = on (the default), the same crash, orders left" "$(order_then_crash on)" 3

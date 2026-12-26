@@ -68,9 +68,9 @@ remove() {
   containers="$(docker ps -aq --filter "label=${LABEL}=$1")" || return 1
   networks="$(docker network ls -q --filter "label=${LABEL}=$1")" || return 1
   # shellcheck disable=SC2086 # one word per id
-  if [[ -n "${containers}" ]]; then docker rm -f -v ${containers} >/dev/null || return 1; fi
+  if [[ -n ${containers} ]]; then docker rm -f -v ${containers} >/dev/null || return 1; fi
   # shellcheck disable=SC2086
-  if [[ -n "${networks}" ]]; then docker network rm ${networks} >/dev/null || return 1; fi
+  if [[ -n ${networks} ]]; then docker network rm ${networks} >/dev/null || return 1; fi
   [[ -n "${containers}${networks}" ]] || return 3
 }
 
@@ -78,7 +78,7 @@ remove() {
 finish() {
   local code=$?
   trap - EXIT INT TERM
-  if [[ "${keep}" == 1 ]]; then
+  if [[ ${keep} == 1 ]]; then
     echo
     echo "Lab ${RUN} is still running:"
     echo "  $0 psql ${RUN}"
@@ -86,9 +86,9 @@ finish() {
   else
     local removed=0
     remove "${RUN}" || removed=$?
-    if [[ "${removed}" == 1 ]]; then
+    if [[ ${removed} == 1 ]]; then
       echo "pg-lab: could not remove lab ${RUN}; try again: $0 down ${RUN}" >&2
-      [[ "${code}" != 0 ]] || code=1
+      [[ ${code} != 0 ]] || code=1
     fi
   fi
   exit "${code}"
@@ -114,13 +114,16 @@ run() {
   for arg in "$@"; do
     case "${arg}" in
       --keep) keep=1 ;;
-      [1-5] | all) [[ -z "${wanted}" ]] || usage && wanted="${arg}" ;;
+      [1-5] | all)
+        [[ -z ${wanted} ]] || usage
+        wanted="${arg}"
+        ;;
       *) usage ;;
     esac
   done
-  [[ -n "${wanted}" ]] || usage
-  if [[ "${wanted}" == all ]]; then
-    [[ "${keep}" == 0 ]] || die "--keep works with one lesson at a time"
+  [[ -n ${wanted} ]] || usage
+  if [[ ${wanted} == all ]]; then
+    [[ ${keep} == 0 ]] || die "--keep works with one lesson at a time"
     for arg in 1 2 3 4 5; do
       # A process of its own per lesson: one that fails does not stop the next one. Ctrl-C stops them all.
       bash "$0" run "${arg}" || {
@@ -128,7 +131,7 @@ run() {
         failed="${failed} ${arg}"
       }
     done
-    [[ -z "${failed}" ]] || die "lessons that did not show what they claim:${failed}"
+    [[ -z ${failed} ]] || die "lessons that did not show what they claim:${failed}"
     return
   fi
   need_docker
@@ -139,7 +142,7 @@ run() {
 
 # A run is 8 hex digits: nothing else may reach a docker filter.
 check_run() {
-  [[ "$1" =~ ^[0-9a-f]{8}$ ]] || usage
+  [[ $1 =~ ^[0-9a-f]{8}$ ]] || usage
 }
 
 session() {

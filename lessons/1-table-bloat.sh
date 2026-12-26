@@ -39,7 +39,7 @@ report_is_open() {
 tries=0
 until report_is_open; do
   tries=$((tries + 1))
-  if [[ "${tries}" -ge 100 ]] || ! kill -0 "${report}" 2>/dev/null; then
+  if [[ ${tries} -ge 100 ]] || ! kill -0 "${report}" 2>/dev/null; then
     die "the long report did not start: $(cat "${errors}")"
   fi
   sleep 0.1
@@ -53,8 +53,8 @@ value "${PRIMARY}" "VACUUM item" >/dev/null
 bloated="$(bytes)"
 dead="$(dead_rows)"
 echo "The table takes $(size) now and holds ${dead} dead rows."
-problem "VACUUM could not remove the dead rows" "$([[ "${dead}" -gt 0 ]] && echo yes || echo no)" yes
-problem "the same 100000 rows take over three times the space" "$([[ "${bloated}" -gt $((first * 3)) ]] && echo yes || echo no)" yes
+problem "VACUUM could not remove the dead rows" "$([[ ${dead} -gt 0 ]] && echo yes || echo no)" yes
+problem "the same 100000 rows take over three times the space" "$([[ ${bloated} -gt $((first * 3)) ]] && echo yes || echo no)" yes
 
 value "${PRIMARY}" "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'long_report'" >/dev/null
 wait "${report}" || true

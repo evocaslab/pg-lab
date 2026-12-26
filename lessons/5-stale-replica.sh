@@ -16,7 +16,7 @@ wait_for() {
   local tries=0
   until [[ "$(value "${REPLICA}" "SELECT pg_last_wal_replay_lsn() >= '$1'::pg_lsn")" == t ]]; do
     tries=$((tries + 1))
-    [[ "${tries}" -lt 300 ]] || die "the replica did not catch up"
+    [[ ${tries} -lt 300 ]] || die "the replica did not catch up"
     sleep 0.2
   done
 }
