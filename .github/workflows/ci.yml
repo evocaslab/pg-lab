@@ -32,12 +32,8 @@ jobs:
         run: uvx prek run --all-files --show-diff-on-failure
 
   test:
-    # The runner against a fake docker; on macOS with its own bash 3.2 and BSD tools.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    # The runner against a fake docker. macOS runs nightly (nightly-macos.yml), so bash 3.2 is checked here on Linux.
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -47,6 +43,11 @@ jobs:
           persist-credentials: false
       - name: Tests
         run: /bin/bash tests/test.sh
+      - name: Tests under bash 3.2 (the macOS system bash version)
+        run: |
+          dir="$RUNNER_TEMP/bash32"
+          tests/bash32.sh "$dir"
+          PATH="$dir:$PATH" bash -c 'echo "bash $BASH_VERSION"; exec bash tests/test.sh'
 
   lessons:
     # The real thing: every failure and every fix must appear. GitHub's macOS runners have no Docker.

@@ -78,5 +78,6 @@ We read these pages in December 2026 and did not run the labs.
 ## How this is built
 
 Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
-direction. The CI workflow runs the linters, the tests and all five lessons on every change. Not every line is reviewed
+direction. The CI workflow runs the linters, the tests (also under bash 3.2) and all five lessons on every change;
+the tests on macOS itself run nightly and by hand before a tag. Not every line is reviewed
 by a person. The working rules are in [AGENTS.md](AGENTS.md).
