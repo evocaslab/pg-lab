@@ -79,4 +79,5 @@ We read these pages in December 2026 and did not run the labs.
 
 Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
 direction. The CI workflow runs the linters, the tests and all five lessons on every change. Not every line is reviewed
-by a person. The working rules are in [AGENTS.md](AGENTS.md).
+by a person. The working rules are in [AGENTS.md](AGENTS.md), the system layout in [ARCHITECTURE.md](ARCHITECTURE.md),
+and the supported workflows in [docs/user-stories.md](docs/user-stories.md).
