@@ -59,6 +59,7 @@ flowchart LR
 - `lessons/4-lost-commits.{sh,md}`: `SIGKILL` dropping confirmed `synchronous_commit = off` rows vs. `on`.
 - `lessons/5-stale-replica.{sh,md}`: Delayed streaming replica (`5s`) missing a new write vs. primary read or LSN wait.
 - `tests/test.sh`: Offline test suite running `pg-lab` against a fake `docker` binary on `PATH`.
+- `skills/pg-lab/SKILL.md`: Agent Skills definition for AI coding agents using `pg-lab`.
 - `.github/workflows/ci.yml`: CI pipeline running `prek` hooks, fake-docker tests (Linux and macOS), all five live
   lessons with a post-run leak check, and the `gate` job.
 

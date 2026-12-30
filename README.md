@@ -58,6 +58,23 @@ log). In production the same thing happens rarely and without a label. Each page
   They are found by a label with the run's id; nothing else is touched. The image stays. After a `kill -9` or a reboot,
   `docker ps -a --filter label=pg-lab.run` shows what is left; the id in the name goes to `./pg-lab down <id>`.
 
+## Use with AI agents
+
+This repository ships an [Agent Skills](https://agentskills.io) definition at
+[skills/pg-lab/SKILL.md](skills/pg-lab/SKILL.md) so coding agents (Claude Code, Codex, Gemini CLI, and others) can run
+lessons, inspect kept labs, and clean them up.
+
+Copy or symlink `skills/pg-lab` into your agent's skills directory (for example `~/.claude/skills/pg-lab` or
+`~/.agents/skills/pg-lab`), or open a clone of this repository and ask your agent to read `skills/pg-lab/SKILL.md`.
+
+Example requests:
+
+- "Run lesson 2 with `--keep`, query `flight` and `booking` to show the result, and tear the lab down when done."
+- "Use `pg-lab` to demonstrate stale replica reads and explain the two fixes."
+
+The agent needs Docker access to run lessons. Every lab runs on an `--internal` network with no published ports, and
+kept labs should be removed with `./pg-lab down <id>` when finished.
+
 ## Something else may suit you better
 
 We read these pages in December 2026 and did not run the labs.
