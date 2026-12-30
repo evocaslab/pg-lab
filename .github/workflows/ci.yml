@@ -1,5 +1,7 @@
 name: CI
 
+# runner-exception(test): the macOS leg needs a GitHub-hosted runner
+# runner-exception(lessons): needs a Docker daemon, which our runners do not have
 on:
   push:
     branches: [main]
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   hooks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'schedule' || github.event.repository.private) && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -26,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: true
+          enable-cache: ${{ runner.environment == 'github-hosted' }}
           cache-dependency-glob: ".pre-commit-config.yaml"
       - name: Hooks
         run: uvx prek run --all-files --show-diff-on-failure
@@ -37,7 +39,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && (github.event_name == 'schedule' || github.event.repository.private) && vars.RUNNER && fromJSON(vars.RUNNER) || matrix.os }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -69,7 +71,7 @@ jobs:
     # The one required status check: green only when every job above is green.
     if: always()
     needs: [hooks, test, lessons]
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'schedule' || github.event.repository.private) && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     permissions: {}
     steps:
       - name: All jobs passed
