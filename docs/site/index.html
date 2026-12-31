@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+    <meta name="referrer" content="no-referrer" />
+    <title>pg-lab: watch PostgreSQL fail, then fix it</title>
+    <meta name="description" content="Five PostgreSQL failures you can watch on your own machine, each with its fix." />
+    <link rel="canonical" href="https://docs.evocaslab.com/pg-lab/" />
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font: 1rem/1.6 system-ui, sans-serif;
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>pg-lab</h1>
+      <p>Five PostgreSQL failures you can watch on your own machine, each with its fix.</p>
+      <p>You need Docker and bash, on Linux or macOS. In a clone of the repository:</p>
+      <pre><code>./pg-lab run 2</code></pre>
+      <h2>The lessons</h2>
+      <ul>
+        <li>Table bloat: a table grows although it holds no more rows.</li>
+        <li>The last seat, sold twice: two buyers check at the same moment and both get it.</li>
+        <li>Too many connections: a burst of requests, and the server turns some away.</li>
+        <li>Lost commits: the server confirmed the orders, and after a crash they are gone.</li>
+        <li>Stale replica: a note is saved, and the next page says it does not exist.</li>
+      </ul>
+      <p><a href="https://github.com/evocaslab/pg-lab">Source and documentation on GitHub</a></p>
+    </main>
+  </body>
+</html>

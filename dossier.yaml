@@ -1,0 +1,23 @@
+# Which documents explain this repo. Checked by `dossier check`.
+schema: 1
+kind: cli
+version: tag # a shell tool: the tag is the only source of its version
+# No published port and no `docker run`: the tests assert it (ARCHITECTURE.md, Invariants).
+boundaries: { cmd: [tests/test.sh] }
+parts:
+  identity:
+    present: [brand/brand.yaml, BRAND.md]
+  purpose:
+    present: [README.md]
+  reasoning:
+    present: [docs/decisions/]
+  design:
+    present: [ARCHITECTURE.md, docs/user-stories.md]
+  contract:
+    present: [README.md, CHANGELOG.md]
+  trust:
+    present: [LICENSE, SECURITY.md]
+  help:
+    present: [CONTRIBUTING.md]
+  agents:
+    present: [AGENTS.md, skills/pg-lab/SKILL.md]

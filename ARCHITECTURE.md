@@ -6,6 +6,10 @@ the fix worked. Everything is plain bash (compatible with macOS bash 3.2 and BSD
 no daemon, web server, or published ports. See [docs/user-stories.md](docs/user-stories.md) for the supported
 workflows.
 
+Why containers are made and removed this way: [docs/decisions/](docs/decisions/D-261231-throwaway-containers.md).
+
+Reviewed against the code on 2026-12-31.
+
 ## System context
 
 ```mermaid
@@ -62,6 +66,7 @@ flowchart LR
 - `skills/pg-lab/SKILL.md`: Agent Skills definition for AI coding agents using `pg-lab`.
 - `.github/workflows/ci.yml`: CI pipeline running `prek` hooks, fake-docker tests (Linux and macOS), all five live
   lessons with a post-run leak check, and the `gate` job.
+- `.github/workflows/release.yml`: on a `v*` tag, the tests and then the GitHub release.
 
 ## Invariants
 
