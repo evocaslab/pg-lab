@@ -1,0 +1,14 @@
+# A light kit: `brandforge build` draws the mark from the name and the colour.
+schema: 1
+profile: cli
+name: "pg-lab"
+tagline: "Watch PostgreSQL fail, then fix it."
+mark:
+  colour: "#1F6F5C"
+  letters: "pg"
+legal:
+  owner: EvoCASLab
+  artwork_license: LicenseRef-All-Rights-Reserved
+  license_file: legal/all-rights-reserved.txt
+  trademark:
+    en: "The pg-lab name and mark are not part of the MIT licence of the code. A fork uses another name and mark."

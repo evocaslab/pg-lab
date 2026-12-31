@@ -1,5 +1,10 @@
 # pg-lab
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/generated/banner-dark.svg">
+  <img alt="pg-lab" src="brand/generated/banner.svg" width="479">
+</picture>
+
 Five PostgreSQL failures you can watch on your own machine, each with its fix. For developers who use PostgreSQL and
 have not met these failures yet, or have met them only in production.
 
@@ -99,4 +104,4 @@ We read these pages in December 2026 and did not run the labs.
 Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
 direction. The CI workflow runs the linters, the tests and all five lessons on every change. Not every line is reviewed
 by a person. The working rules are in [AGENTS.md](AGENTS.md), the system layout in [ARCHITECTURE.md](ARCHITECTURE.md),
-and the supported workflows in [docs/user-stories.md](docs/user-stories.md).
+the supported workflows in [docs/user-stories.md](docs/user-stories.md), and the name and mark in [BRAND.md](BRAND.md).

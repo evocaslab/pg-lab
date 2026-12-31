@@ -1,7 +1,7 @@
 # pg-lab: instructions for AI agents
 
-`pg-lab` is the runner, `lib.sh` holds what it shares with the lessons, and `lessons/N-name.sh` with `lessons/N-name.md`
-is one lesson and its page.
+`pg-lab` is the runner, `lib.sh` holds what it shares with the lessons, and `lessons/` holds each lesson as a numbered
+script with a page of the same name.
 
 ## Commands
 
