@@ -122,8 +122,9 @@ run() {
     esac
   done
   [[ -n ${wanted} ]] || usage
+  [[ ${wanted} != all || ${keep} == 0 ]] || die "--keep works with one lesson at a time"
+  need_docker
   if [[ ${wanted} == all ]]; then
-    [[ ${keep} == 0 ]] || die "--keep works with one lesson at a time"
     for arg in 1 2 3 4 5; do
       # A process of its own per lesson: one that fails does not stop the next one. Ctrl-C stops them all.
       bash "$0" run "${arg}" || {
@@ -134,7 +135,6 @@ run() {
     [[ -z ${failed} ]] || die "lessons that did not show what they claim:${failed}"
     return
   fi
-  need_docker
   for script in "${here}/lessons/${wanted}"-*.sh; do
     run_one "${script}"
   done
@@ -154,12 +154,14 @@ session() {
     replica) container="${REPLICA}" ;;
     *) usage ;;
   esac
+  need_docker
   running "${container}" || die "${container} is not running (only lesson 5 has a replica)"
   exec docker exec -it "${container}" psql -U postgres
 }
 
 down() {
   check_run "${1:-}"
+  need_docker
   local code=0
   remove "$1" || code=$?
   case "${code}" in
@@ -170,12 +172,21 @@ down() {
 }
 
 case "${1:-}" in
-  list) list ;;
+  list)
+    [[ $# == 1 ]] || usage
+    list
+    ;;
   run)
     shift
     run "$@"
     ;;
-  psql) session "${2:-}" "${3:-primary}" ;;
-  down) down "${2:-}" ;;
+  psql)
+    [[ $# -le 3 ]] || usage
+    session "${2:-}" "${3:-primary}"
+    ;;
+  down)
+    [[ $# -le 2 ]] || usage
+    down "${2:-}"
+    ;;
   *) usage ;;
 esac
