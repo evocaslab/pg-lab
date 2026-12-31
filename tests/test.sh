@@ -18,6 +18,7 @@ cat >"${work}/bin/docker" <<'FAKE'
 #!/usr/bin/env bash
 echo "$*" >>"${FAKE_LOG}"
 case "$*" in
+  info) [[ -z "${NO_DAEMON:-}" ]] || exit 1 ;;
   "create "*) [[ -z "${NO_CREATE:-}" ]] || exit 1 ;;
   "rm "*) [[ -z "${NO_REMOVE:-}" ]] || exit 1 ;;
   "ps -aq --filter label=pg-lab.run="*) [[ -n "${NOTHING_LEFT:-}" ]] || echo container-of-this-run ;;
@@ -121,7 +122,16 @@ check "down removes the named lab" removals
 NOTHING_LEFT=1 lab down 0123abcd
 check "down of an unknown lab: exit 1" exits 1
 
-for wrong in "" "run" "run 6" "run 1 2" "down" "down *" "down 0123abcd,x" "psql" "nonsense"; do
+for command in "run all" "psql 0123abcd" "down 0123abcd"; do
+  # shellcheck disable=SC2086 # the words are the arguments
+  NO_DAEMON=1 lab ${command}
+  check "'${command}' without the Docker daemon: exit 1" exits 1
+  check "'${command}' without the Docker daemon: it says that Docker does not answer" says "docker does not answer"
+  check "'${command}' without the Docker daemon: nothing else is claimed" test "$(wc -l <"${work}/out")" -eq 1
+done
+
+for wrong in "" "run" "run 6" "run 1 2" "down" "down *" "down 0123abcd,x" "psql" "nonsense" "list x" \
+  "down 0123abcd x" "psql 0123abcd primary x"; do
   # shellcheck disable=SC2086 # the words are the arguments; * is quoted by set -f
   set -f && lab ${wrong} && set +f
   check "wrong usage '${wrong}': exit 2" exits 2
