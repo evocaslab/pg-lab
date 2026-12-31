@@ -4,6 +4,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Lesson 2's "Look yourself" now tells the reader to set `flight.free` back to 1 before the two transactions, so the
+  second `UPDATE` actually waits for the row lock.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added
