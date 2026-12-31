@@ -7,6 +7,7 @@ on:
 
 permissions: {}
 
+# runner-exception(release): hosted ahead of going public, where the RUNNER variable is not allowed
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false

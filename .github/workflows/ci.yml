@@ -2,6 +2,8 @@ name: CI
 
 # runner-exception(test): the macOS leg needs a GitHub-hosted runner
 # runner-exception(lessons): needs a Docker daemon, which our runners do not have
+# runner-exception(hooks): hosted ahead of going public, where the RUNNER variable is not allowed
+# runner-exception(gate): hosted ahead of going public, where the RUNNER variable is not allowed
 on:
   push:
     branches: [main]
