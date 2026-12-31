@@ -1,6 +1,6 @@
 name: CI
 
-# runner-exception(test): the macOS leg needs a GitHub-hosted runner
+# runner-exception(test-macos): macOS needs a GitHub-hosted runner
 # runner-exception(lessons): needs a Docker daemon, which our runners do not have
 on:
   push:
@@ -18,7 +18,8 @@ concurrency:
 
 jobs:
   hooks:
-    runs-on: ${{ (github.event_name == 'schedule' || github.event.repository.private) && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
+    # Our own runner only while the repository is private; a hosted one once it is public.
+    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -34,12 +35,21 @@ jobs:
         run: uvx prek run --all-files --show-diff-on-failure
 
   test:
-    # The runner against a fake docker; on macOS with its own bash 3.2 and BSD tools.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && (github.event_name == 'schedule' || github.event.repository.private) && vars.RUNNER && fromJSON(vars.RUNNER) || matrix.os }}
+    # The runner against a fake docker.
+    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tests
+        run: /bin/bash tests/test.sh
+
+  test-macos:
+    # The same on macOS, with its own bash 3.2 and BSD tools.
+    runs-on: macos-latest
     timeout-minutes: 10
     permissions:
       contents: read
@@ -70,8 +80,8 @@ jobs:
   gate:
     # The one required status check: green only when every job above is green.
     if: always()
-    needs: [hooks, test, lessons]
-    runs-on: ${{ (github.event_name == 'schedule' || github.event.repository.private) && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
+    needs: [hooks, test, test-macos, lessons]
+    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     permissions: {}
     steps:
       - name: All jobs passed
