@@ -103,5 +103,4 @@ fake-docker tests, and all five real lessons so that code or environment regress
 - Workflow: `.github/workflows/ci.yml`
 - Behavior: runs `uvx prek run --all-files`, `/bin/bash tests/test.sh` on `ubuntu-latest` and `macos-latest`,
   `./pg-lab run all` on `ubuntu-latest` followed by a leak check on `label=pg-lab.run`, and reports the combined result
-  in the `gate` job. While the repository is private the Ubuntu jobs run on our own runners; the macOS leg and the
-  lessons job (it needs Docker) stay on GitHub-hosted ones.
+  in the `gate` job. All jobs run on GitHub-hosted runners (`ubuntu-latest` and `macos-latest`).
