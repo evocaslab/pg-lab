@@ -92,6 +92,8 @@ We read these pages in December 2026 and did not run the labs.
 - The [PostgreSQL documentation](https://www.postgresql.org/docs/18/index.html) is the authority on all of this.
   pg-lab covers five of its topics and is no course in administration, tuning or backups.
 
+[WHY.md](WHY.md) compares more of them and says why pg-lab exists.
+
 ## Help and changes
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a problem, run the tests and add a lesson,
