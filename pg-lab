@@ -2,7 +2,7 @@
 # PostgreSQL failures you can watch on your own machine: each lesson shows the failure, then the fix.
 #
 # Usage: pg-lab list                        the lessons
-#        pg-lab run <1-5 | all> [--keep]    run a lesson in its own throwaway database
+#        pg-lab run <1-6 | all> [--keep]    run a lesson in its own throwaway database
 #        pg-lab psql <run> [replica]        a session in a lab that --keep left running
 #        pg-lab down <run>                  remove that lab
 #
@@ -26,7 +26,7 @@ need_docker() {
 
 list() {
   local script
-  for script in "${here}"/lessons/[1-5]-*.sh; do
+  for script in "${here}"/lessons/[1-6]-*.sh; do
     printf '%s  %s\n' "$(basename "${script}" | cut -c1)" "$(sed -n '2s/^# //p' "${script}")"
   done
 }
@@ -46,9 +46,10 @@ create() {
 
 start_primary() {
   docker network create --internal --label "${LABEL}=${RUN}" "${NET}" >/dev/null || die "docker could not create a network"
-  # wal_writer_delay is raised for lesson 4 and max_connections is low for lesson 3.
+  # wal_writer_delay is raised for lesson 4, max_connections is low for lesson 3, lesson 6 reads the statistics.
   create "${PRIMARY}" -e POSTGRES_HOST_AUTH_METHOD=trust "${IMAGE}" \
-    -c shared_buffers=32MB -c max_connections=20 -c wal_writer_delay=10s
+    -c shared_buffers=32MB -c max_connections=20 -c wal_writer_delay=10s \
+    -c shared_preload_libraries=pg_stat_statements
   wait_ready "${PRIMARY}"
 }
 
@@ -114,7 +115,7 @@ run() {
   for arg in "$@"; do
     case "${arg}" in
       --keep) keep=1 ;;
-      [1-5] | all)
+      [1-6] | all)
         [[ -z ${wanted} ]] || usage
         wanted="${arg}"
         ;;
@@ -125,7 +126,7 @@ run() {
   [[ ${wanted} != all || ${keep} == 0 ]] || die "--keep works with one lesson at a time"
   need_docker
   if [[ ${wanted} == all ]]; then
-    for arg in 1 2 3 4 5; do
+    for arg in 1 2 3 4 5 6; do
       # A process of its own per lesson: one that fails does not stop the next one. Ctrl-C stops them all.
       bash "$0" run "${arg}" || {
         [[ $? -lt 128 ]] || exit 130

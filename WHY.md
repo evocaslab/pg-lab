@@ -2,7 +2,7 @@
 
 Many developers use PostgreSQL for years before they meet table bloat, two buyers for one seat, too many connections,
 commits lost in a crash or a stale read from a replica. Reading about a failure does not show how it looks in a running
-database, or prove that the fix works. `pg-lab` makes each of five failures happen in throwaway Docker containers on
+database, or prove that the fix works. `pg-lab` makes each of six failures happen in throwaway Docker containers on
 your machine, applies the fix, and exits with code 1 when either one does not behave as claimed.
 
 ## When not to use it
@@ -30,7 +30,7 @@ What `pg-lab` is for: one command shows the failure and the fix, and checks both
 
 ## What stays out
 
-Five self-contained failures, their fixes and the removal of their containers and networks. Cluster failover, SQL
+Six self-contained failures, their fixes and the removal of their containers and networks. Cluster failover, SQL
 training, tuning and restore drills belong to other tools.
 
 ## Sources

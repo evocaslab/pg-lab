@@ -1,6 +1,6 @@
 # Architecture
 
-`pg-lab` runs five self-contained PostgreSQL 18.7 failure-and-fix lessons in throwaway Docker containers on the
+`pg-lab` runs six self-contained PostgreSQL 18.7 failure-and-fix lessons in throwaway Docker containers on the
 learner's machine. Each lesson provokes a concrete failure, checks that it happened, applies the fix, and checks that
 the fix worked. Everything is plain bash (compatible with macOS bash 3.2 and BSD tools) calling the `docker` CLI, with
 no daemon, web server, or published ports. See [docs/user-stories.md](docs/user-stories.md) for the supported
@@ -25,7 +25,7 @@ failure paths without Docker by putting a fake `docker` script first on `PATH`.
 
 ## Container and runtime layout
 
-A single `./pg-lab run <1-5>` invocation allocates an 8-hex-digit run ID, creates an isolated `--internal` Docker
+A single `./pg-lab run <1-6>` invocation allocates an 8-hex-digit run ID, creates an isolated `--internal` Docker
 network and one primary container (plus a streaming replica when the lesson script contains `# Needs: replica`), exports
 `PG_LAB_RUN`, and executes the lesson script as a child bash process. `./pg-lab run all` spawns a separate `pg-lab run`
 process per lesson so every lesson has its own network, containers, and cleanup.
@@ -62,9 +62,11 @@ flowchart LR
   concurrency (`xargs -P 5`).
 - `lessons/4-lost-commits.{sh,md}`: `SIGKILL` dropping confirmed `synchronous_commit = off` rows vs. `on`.
 - `lessons/5-stale-replica.{sh,md}`: Delayed streaming replica (`5s`) missing a new write vs. primary read or LSN wait.
+- `lessons/6-slower-every-week.{sh,md}`: a list query without index or limit, found in `pg_stat_statements`, vs. an
+  index in the query's order plus `LIMIT`.
 - `tests/test.sh`: Offline test suite running `pg-lab` against a fake `docker` binary on `PATH`.
 - `skills/pg-lab/SKILL.md`: Agent Skills definition for AI coding agents using `pg-lab`.
-- `.github/workflows/ci.yml`: CI pipeline running `prek` hooks, fake-docker tests (Linux and macOS), all five live
+- `.github/workflows/ci.yml`: CI pipeline running `prek` hooks, fake-docker tests (Linux and macOS), all six live
   lessons with a post-run leak check, and the `gate` job.
 - `.github/workflows/release.yml`: on a `v*` tag, the tests and then the GitHub release.
 

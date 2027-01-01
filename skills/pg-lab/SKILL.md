@@ -3,15 +3,15 @@ name: pg-lab
 description: >-
   Run and inspect pg-lab PostgreSQL 18 failure-and-fix lessons in throwaway
   Docker containers. Use when demonstrating PostgreSQL failure modes (table
-  bloat, race conditions, connection limits, lost commits, stale replicas) or
-  working with the pg-lab CLI.
+  bloat, race conditions, connection limits, lost commits, stale replicas,
+  slow queries) or working with the pg-lab CLI.
 license: MIT
 compatibility: Requires bash 3.2+ and Docker on Linux or macOS.
 ---
 
 # pg-lab
 
-`pg-lab` runs five self-contained PostgreSQL 18.7 failure-and-fix lessons in throwaway Docker containers. Each lesson
+`pg-lab` runs six self-contained PostgreSQL 18.7 failure-and-fix lessons in throwaway Docker containers. Each lesson
 provokes a real failure, verifies that it occurred (`PROBLEM:`), applies the fix, and verifies that the fix worked
 (`FIX:`). If either check does not match what is expected, the lesson exits with code `1`.
 
@@ -20,10 +20,10 @@ Run all commands from the root of a `pg-lab` checkout.
 ## Commands
 
 ```bash
-./pg-lab list                          # list the five lessons (does not touch Docker)
-./pg-lab run <1-5>                     # run one lesson and remove its containers on exit
-./pg-lab run <1-5> --keep              # run one lesson and leave containers running
-./pg-lab run all                       # run all five lessons sequentially (cannot use --keep)
+./pg-lab list                          # list the six lessons (does not touch Docker)
+./pg-lab run <1-6>                     # run one lesson and remove its containers on exit
+./pg-lab run <1-6> --keep              # run one lesson and leave containers running
+./pg-lab run all                       # run all six lessons sequentially (cannot use --keep)
 ./pg-lab psql <run> [primary|replica]  # open an interactive psql session in a kept lab
 ./pg-lab down <run>                    # remove containers and network for a kept lab
 ```
@@ -53,6 +53,9 @@ and each lesson takes roughly 10 to 40 seconds.
 - **5. Stale replica** (`lessons/5-stale-replica.md`): a newly inserted note is missing on a streaming replica delayed
   by `recovery_min_apply_delay=5s`; reading from the primary or waiting until `pg_last_wal_replay_lsn()` reaches the
   write LSN finds it.
+- **6. The page that gets slower every week** (`lessons/6-slower-every-week.md`): a list of one customer's orders has
+  no index and no limit, so its work grows with the table; `pg_stat_statements` names it, the plan shows the
+  sequential scan, and an index in the query's order plus `LIMIT 20` keeps the work the same at twice the rows.
 
 When explaining a lesson, mention the tuned setting above so learners do not mistake lab settings for production
 defaults.
