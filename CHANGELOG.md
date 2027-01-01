@@ -4,6 +4,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Lesson 6, the page that gets slower every week: a missing index and a list without a limit, found with
+  `pg_stat_statements` and the plan, then fixed.
+
 ### Fixed
 
 - Lesson 2's "Look yourself" now tells the reader to set `flight.free` back to 1 before the two transactions, so the

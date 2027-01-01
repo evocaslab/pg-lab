@@ -5,7 +5,7 @@
   <img alt="pg-lab" src="brand/generated/banner.svg" width="479">
 </picture>
 
-Five PostgreSQL failures you can watch on your own machine, each with its fix. For developers who use PostgreSQL and
+Six PostgreSQL failures you can watch on your own machine, each with its fix. For developers who use PostgreSQL and
 have not met these failures yet, or have met them only in production.
 
 Status: experimental. License: [MIT](LICENSE).
@@ -30,13 +30,14 @@ The first run downloads the PostgreSQL image (about 450 MB on disk). After that 
 
 ## The lessons
 
-| Run              | You see                                                   | The fix                                | Read                                             |
-| ---------------- | --------------------------------------------------------- | -------------------------------------- | ------------------------------------------------ |
-| `./pg-lab run 1` | A table grows to four times its size, `VACUUM` is no help | End the old transaction, then `VACUUM` | [Table bloat](lessons/1-table-bloat.md)          |
-| `./pg-lab run 2` | Two buyers get the last seat                              | Check and write in one statement       | [The last seat](lessons/2-last-seat.md)          |
-| `./pg-lab run 3` | The server refuses more than half of 40 requests          | Share a few connections                | [Connections](lessons/3-too-many-connections.md) |
-| `./pg-lab run 4` | Confirmed orders are gone after a crash                   | `synchronous_commit = on`              | [Lost commits](lessons/4-lost-commits.md)        |
-| `./pg-lab run 5` | A saved note is missing on the next page                  | Read from the primary, or wait         | [Stale replica](lessons/5-stale-replica.md)      |
+| Run              | You see                                                   | The fix                                    | Read                                              |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------- |
+| `./pg-lab run 1` | A table grows to four times its size, `VACUUM` is no help | End the old transaction, then `VACUUM`     | [Table bloat](lessons/1-table-bloat.md)           |
+| `./pg-lab run 2` | Two buyers get the last seat                              | Check and write in one statement           | [The last seat](lessons/2-last-seat.md)           |
+| `./pg-lab run 3` | The server refuses more than half of 40 requests          | Share a few connections                    | [Connections](lessons/3-too-many-connections.md)  |
+| `./pg-lab run 4` | Confirmed orders are gone after a crash                   | `synchronous_commit = on`                  | [Lost commits](lessons/4-lost-commits.md)         |
+| `./pg-lab run 5` | A saved note is missing on the next page                  | Read from the primary, or wait             | [Stale replica](lessons/5-stale-replica.md)       |
+| `./pg-lab run 6` | A page does ten times the work as its table grows         | An index in the query's order, and a limit | [The slower page](lessons/6-slower-every-week.md) |
 
 `./pg-lab run all` runs them one after another. Each page explains why it happens and links to the PostgreSQL docs.
 
@@ -90,7 +91,7 @@ We read these pages in December 2026 and did not run the labs.
   Patroni failover and etcd. Better if you run PostgreSQL clusters. pg-lab has no failover lesson.
 - [postgres-labs](https://github.com/endofcake/postgres-labs): introductory labs with Docker Compose, last changed in 2017.
 - The [PostgreSQL documentation](https://www.postgresql.org/docs/18/index.html) is the authority on all of this.
-  pg-lab covers five of its topics and is no course in administration, tuning or backups.
+  pg-lab covers six of its topics and is no course in administration, tuning or backups.
 
 [WHY.md](WHY.md) compares more of them and says why pg-lab exists.
 
@@ -102,6 +103,6 @@ We read these pages in December 2026 and did not run the labs.
 ## How this is built
 
 Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
-direction. The CI workflow runs the linters, the tests and all five lessons on every change. Not every line is reviewed
+direction. The CI workflow runs the linters, the tests and all six lessons on every change. Not every line is reviewed
 by a person. The working rules are in [AGENTS.md](AGENTS.md), the system layout in [ARCHITECTURE.md](ARCHITECTURE.md),
 the supported workflows in [docs/user-stories.md](docs/user-stories.md), and the name and mark in [BRAND.md](BRAND.md).

@@ -1,6 +1,6 @@
 # pg-lab
 
-> Five PostgreSQL failures you can watch on your own machine with Docker, each with its fix.
+> Six PostgreSQL failures you can watch on your own machine with Docker, each with its fix.
 
 - [README](https://github.com/evocaslab/pg-lab#readme): quick start, the lessons, what it does to your machine
 - [Agent skill](https://github.com/evocaslab/pg-lab/blob/main/skills/pg-lab/SKILL.md): run lessons and clean up

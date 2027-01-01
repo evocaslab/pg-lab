@@ -92,7 +92,7 @@ check "the first fix does not work: it says so" says "FIX not seen"
 LATE=0 lab run 5
 check "the second fix does not work: exit 1" exits 1
 
-for lesson in 1 2 3 4; do
+for lesson in 1 2 3 4 6; do
   lab run "${lesson}"
   check "lesson ${lesson}, a server that gives no answers: exit 1" exits 1
 done
@@ -102,7 +102,7 @@ check "lesson 1, the report never starts: it says why" says "the long report did
 
 lab run all
 check "run all, some lessons fail: exit 1" exits 1
-check "run all, some lessons fail: it names them and still runs the last one" says "what they claim: 1 2 3 4"
+check "run all, some lessons fail: it names them and still runs the last one" says "what they claim: 1 2 3 4 6"
 
 NO_CREATE=1 lab run 2
 check "a container cannot be created: exit 1" exits 1
@@ -130,7 +130,7 @@ for command in "run all" "psql 0123abcd" "down 0123abcd"; do
   check "'${command}' without the Docker daemon: nothing else is claimed" test "$(wc -l <"${work}/out")" -eq 1
 done
 
-for wrong in "" "run" "run 6" "run 1 2" "down" "down *" "down 0123abcd,x" "psql" "nonsense" "list x" \
+for wrong in "" "run" "run 7" "run 1 2" "down" "down *" "down 0123abcd,x" "psql" "nonsense" "list x" \
   "down 0123abcd x" "psql 0123abcd primary x"; do
   # shellcheck disable=SC2086 # the words are the arguments; * is quoted by set -f
   set -f && lab ${wrong} && set +f
@@ -139,7 +139,7 @@ for wrong in "" "run" "run 6" "run 1 2" "down" "down *" "down 0123abcd,x" "psql"
 done
 
 lab list
-check "list names five lessons" test "$(grep -c '^[1-5]  ' "${work}/out")" = 5
+check "list names six lessons" test "$(grep -c '^[1-6]  ' "${work}/out")" = 6
 
 echo
 [[ ${failures} == 0 ]] || {
