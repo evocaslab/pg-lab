@@ -61,8 +61,13 @@ check() {
 }
 exits() { [[ ${code} == "$1" ]]; }
 says() { grep -qF -- "$1" "${work}/out"; }
+silent_about() { ! says "$1"; }
 called() { grep -qF -- "$1" "${work}/log"; }
 not_called() { ! called "$1"; }
+queried_run() {
+  grep -qxF -- "ps -aq --filter label=pg-lab.run=$1" "${work}/log" &&
+    grep -qxF -- "network ls -q --filter label=pg-lab.run=$1" "${work}/log"
+}
 
 lab run 5
 check "a lesson that shows the failure and the fix exits 0" exits 0
@@ -78,7 +83,15 @@ check "no container is started past the limits" not_called "run "
 check "no port is published" not_called "-p "
 removals() { [[ "$(grep -E '^(rm|network rm) ' "${work}/log")" == "rm -f -v container-of-this-run
 network rm network-of-this-run" ]]; }
-check "only what carries the label of this run is removed" removals
+labelled_removals() {
+  local run
+  run="$(sed -n 's/^Starting a throwaway PostgreSQL (lab \([0-9a-f]\{8\}\)) \.\.\.$/\1/p' "${work}/out")"
+  [[ -n ${run} ]] &&
+    [[ "$(grep -c "^create .* --label pg-lab\.run=${run} " "${work}/log")" == 2 ]] &&
+    grep -qxF -- "network create --internal --label pg-lab.run=${run} pg-lab-${run}" "${work}/log" &&
+    queried_run "${run}" && removals
+}
+check "only what carries the label of this run is removed" labelled_removals
 
 EARLY=1 lab run 5
 check "the failure does not appear: exit 1" exits 1
@@ -92,10 +105,16 @@ check "the first fix does not work: it says so" says "FIX not seen"
 LATE=0 lab run 5
 check "the second fix does not work: exit 1" exits 1
 
-for lesson in 1 2 3 4 6; do
+for lesson in 1 2 3 6; do
   lab run "${lesson}"
   check "lesson ${lesson}, a server that gives no answers: exit 1" exits 1
 done
+
+lab run 4
+check "lesson 4, a server that gives no answers: exit 1" exits 1
+check "lesson 4, a server that gives no answers: it says why" says "expected an order count from 0 to 3"
+check "lesson 4, a server that gives no answers: no order count is reported" silent_about "Orders left after the restart:"
+check "lesson 4, a server that gives no answers: no orders are claimed missing" silent_about "PROBLEM:"
 
 lab run 1
 check "lesson 1, the report never starts: it says why" says "the long report did not start: FATAL: no connection"
@@ -118,7 +137,8 @@ check "--keep removes nothing" not_called "rm "
 check "--keep says how to remove the lab" says "pg-lab down "
 
 lab down 0123abcd
-check "down removes the named lab" removals
+named_lab_removed() { exits 0 && queried_run 0123abcd && removals; }
+check "down removes the named lab" named_lab_removed
 NOTHING_LEFT=1 lab down 0123abcd
 check "down of an unknown lab: exit 1" exits 1
 
@@ -135,11 +155,18 @@ for wrong in "" "run" "run 7" "run 1 2" "down" "down *" "down 0123abcd,x" "psql"
   # shellcheck disable=SC2086 # the words are the arguments; * is quoted by set -f
   set -f && lab ${wrong} && set +f
   check "wrong usage '${wrong}': exit 2" exits 2
-  check "wrong usage '${wrong}': docker is not touched" not_called " "
+  check "wrong usage '${wrong}': docker is not touched" test ! -s "${work}/log"
 done
 
 lab list
-check "list names six lessons" test "$(grep -c '^[1-6]  ' "${work}/out")" = 6
+named_lessons() {
+  local number
+  [[ "$(wc -l <"${work}/out")" -eq 6 ]] || return 1
+  for number in 1 2 3 4 5 6; do
+    grep -q "^${number}  [[:space:]]*[^[:space:]]" "${work}/out" || return 1
+  done
+}
+check "list names six lessons" named_lessons
 
 echo
 [[ ${failures} == 0 ]] || {
